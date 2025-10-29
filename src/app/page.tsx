@@ -56,6 +56,13 @@ const timestampFormatter = new Intl.DateTimeFormat("en", {
   hour12: true
 });
 
+const stageLearningMap: Record<string, string> = {
+  brief: "You are practicing mission scoping: clarifying outcomes and naming the data sources that fuel the agent loop.",
+  retrieve: "You are rehearsing context building: linking each retrieved card to the mission so the model reasons with evidence.",
+  compose: "You are shaping grounded responses: weaving citations into a student-friendly answer with an actionable next step.",
+  reflect: "You are exercising the self-check: reviewing tone, coverage, and risks before the agent hands off the result."
+};
+
 export default function Home() {
   const [missionId, setMissionId] = useState<Mission["id"]>(missions[0]?.id ?? "");
   const [question, setQuestion] = useState(missions[0]?.sampleQuestion ?? "");
@@ -149,8 +156,9 @@ export default function Home() {
       }
 
       const text: string = payload?.text ?? "Gemini returned an empty response.";
+      const cleanedText = text.replace(/\*\*/g, "");
 
-      setStageOutputs((prev) => ({ ...prev, [activeStage.id]: text }));
+      setStageOutputs((prev) => ({ ...prev, [activeStage.id]: cleanedText }));
       setCompletedStages((prev) =>
         prev.includes(activeStage.id) ? prev : [...prev, activeStage.id]
       );
@@ -160,7 +168,7 @@ export default function Home() {
       const entry: ActionLogEntry = {
         id: `${activeStage.id}-${Date.now()}`,
         stageTitle: activeStage.title,
-        summary: text.split("\n").slice(0, 3).join(" "),
+  summary: cleanedText.split("\n").slice(0, 3).join(" "),
         xpAwarded: activeStage.xp,
         timestamp: timestampFormatter.format(new Date())
       };
@@ -276,13 +284,18 @@ export default function Home() {
                     {isRunning ? "Simulating stage..." : `Run ${activeStage.title}`}
                   </button>
                 </div>
-                <div className="mt-2 space-y-1">
+                <div className="mt-2 space-y-1 text-xs text-slate-500 dark:text-slate-300">
+                  <p className="flex items-center gap-2 font-semibold text-indigo-500 dark:text-indigo-300">
+                    <span className="animate-bounce">🚀</span>
+                    <span className="rounded-full bg-indigo-100 px-3 py-1 text-[0.7rem] uppercase tracking-[0.3em] text-indigo-600 shadow-sm dark:bg-indigo-950/40 dark:text-indigo-200">
+                      Tap run {activeStage.title}
+                    </span>
+                    <span className="animate-pulse text-indigo-500/70 dark:text-indigo-300/70">Advance the loop & log your reps</span>
+                  </p>
                   {guardMessage ? (
-                    <p className="text-xs font-semibold text-rose-500">{guardMessage}</p>
+                    <p className="font-semibold text-rose-500">{guardMessage}</p>
                   ) : (
-                    <p className="text-xs text-slate-500 dark:text-slate-300">
-                      Retrieval preview refreshes automatically before each run.
-                    </p>
+                    <p>Retrieval preview refreshes automatically before each run.</p>
                   )}
                   {lastError && !guardMessage && (
                     <p className="text-sm text-rose-500">{lastError}</p>
@@ -313,6 +326,7 @@ export default function Home() {
                     const isExpanded = expandedStageIds.has(stage.id);
                     const narrative = stageOutputs[stage.id] ?? "Awaiting output";
                     const hasLongContent = narrative.length > 260;
+                    const stageLearning = stageLearningMap[stage.id];
 
                     return (
                       <div
@@ -350,6 +364,12 @@ export default function Home() {
                           >
                             {isExpanded ? "Show less" : "Read full insight"}
                           </button>
+                        )}
+                        {stageLearning && (
+                          <div className="mt-4 rounded-2xl border border-indigo-200/60 bg-indigo-50/80 px-4 py-3 text-xs font-medium text-indigo-700 shadow-inner dark:border-indigo-400/30 dark:bg-indigo-950/40 dark:text-indigo-200">
+                            <p className="uppercase tracking-[0.25em] text-indigo-500 dark:text-indigo-300">What you are practicing</p>
+                            <p className="mt-1 text-[0.8rem] leading-relaxed text-slate-600 dark:text-slate-200">{stageLearning}</p>
+                          </div>
                         )}
                       </div>
                     );

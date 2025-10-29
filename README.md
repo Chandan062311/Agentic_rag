@@ -1,23 +1,24 @@
 ## Agentic RAG Arcade
 
-A gamified learning experience that walks students and fresh graduates through the core stages of an Agentic Retrieval-Augmented Generation loop. Learners pick a mission, run each agent stage, and watch Google Gemini mentor them through planning, retrieval, composition, and reflection.
+Agentic RAG Arcade is a gamified walkthrough of the Retrieval-Augmented Generation loop designed for students and fresh graduates. Learners pick a mission, run each stage of an agent workflow, and watch an LLM mentor narrate how retrieval, reasoning, and reflection fit together. The experience now runs on OpenRouter with the DeepSeek model family so you can deploy without Google-specific credentials.
 
 ### ✨ Highlights
-- **Mission-based gameplay**: Three ready-to-run scenarios (career fair, campus research, hackathon) keep the content relatable for early-career explorers.
-- **Stage timeline**: Visualize the Agentic loop (Mission Brief → Evidence Hunt → Response Crafting → Reflection Loop) with XP, streaks, and logbook history.
-- **Mock knowledge deck**: A lightweight vector-store simulation supplies contextual cards, showing how retrieval powers grounded answers.
-- **Gemini-backed coaching**: API route wraps Google Gemini so you can swap models or plug in real data when you have an API key.
+- **Mission-based gameplay** – Career fairs, campus research, and hackathon prep keep the loop grounded in student realities.
+- **Stage timeline + XP** – The UI celebrates progression through Mission Brief → Evidence Hunt → Response Crafting → Reflection Loop, rewarding each stage with XP, streaks, and action logs.
+- **Transparent retrieval** – A mock vector store (`src/lib/vectorStore.ts`) shows exactly which knowledge cards fuel the LLM before every reasoning pass.
+- **Mentor narration** – The `/api/gemini` route (now powered by OpenRouter + DeepSeek) returns stage-by-stage coaching, reflections, and takeaways.
+- **On-screen learning cues** – Each stage card explains the agentic skill you are practicing so newcomers never lose the plot.
 
 ### 🧱 Tech Stack
-- Next.js 14 (App Router, TypeScript)
+- Next.js 14 (App Router) with TypeScript
 - Tailwind CSS 3
-- Google Gemini API (via `/api/gemini` route)
-- Mock retrieval in `src/lib/vectorStore.ts`
+- OpenRouter chat completions (defaulting to `deepseek/deepseek-chat`)
+- Vector-store mock data for retrieval experiments
 
 ### 🚀 Getting Started
 1. **Prerequisites**
-	- Node.js 18.18 or newer
-	- npm (shipped with Node)
+	- Node.js 18.18+
+	- npm (bundled with Node)
 
 2. **Install dependencies**
 	```bash
@@ -25,42 +26,50 @@ A gamified learning experience that walks students and fresh graduates through t
 	```
 
 3. **Configure environment variables**
-	Create a `.env.local` file and add your Gemini key:
+	Create `.env.local` and add your OpenRouter credentials (keep them private):
 	```bash
-	GEMINI_API_KEY=your-google-gemini-key
-	# Optional: override the default model
-	# GEMINI_MODEL=gemini-1.5-pro
+	OPENROUTER_API_KEY=sk-or-...
+	# Optional overrides
+	# OPENROUTER_MODEL=deepseek/deepseek-reasoner
+	# OPENROUTER_REFERRER=https://your-site-or-repo
+	# OPENROUTER_APP_TITLE=Agentic RAG Arcade
 	```
 
 4. **Run the dev server**
 	```bash
 	npm run dev
 	```
-	Visit `http://localhost:3000` and start the mission.
+	Visit `http://localhost:3000` (Next picks an open port if 3000 is busy) and start the mission loop.
 
-### 🎮 Gameplay Flow
-| Stage | Goal | What to Watch |
+### 📚 How This Project Teaches Agentic RAG
+
+| Stage | What You Practice | Why It Matters |
 | --- | --- | --- |
-| Mission Brief | Frame the ask, define success | Gemini restates objectives in student-friendly language |
-| Evidence Hunt | Retrieve knowledge cards | Understand how the mock vector store surfaces evidence |
-| Response Crafting | Draft the answer | Gemini weaves context into an actionable response |
-| Reflection Loop | Self-check & guardrails | Spot improvement ideas before sharing |
+| Mission Brief | Mission scoping and outcome definition | Agents stay grounded when success criteria and data sources are explicit. |
+| Evidence Hunt | Retrieval grounding and evidence mapping | Learners see how semantic search pulls the best cards for the mission. |
+| Response Crafting | Grounded composition with cites | The LLM ties retrieved evidence to actionable student guidance. |
+| Reflection Loop | Self-checks and guardrails | Every run ends with tone, coverage, and risk review before shipping answers. |
 
-XP, streaks, and action logs refresh after each run—perfect snippets to share in LinkedIn or X updates about your build.
+Each run adds XP, extends the streak, and logs a short synopsis in the Action Log—perfect for study notes or sharing on social posts.
 
-### 🧠 Swapping in Real Data
-- Replace the mock cards in `src/lib/vectorStore.ts` with your own embeddings or connect to a hosted vector database.
-- Pass additional metadata into the `/api/gemini` route to give Gemini richer context.
-- Tune prompts in `src/lib/gameStages.ts` to match your teaching style.
+### 🔧 Customize the Experience
+- Swap the mock cards in `src/lib/vectorStore.ts` with your own embeddings or a production vector database.
+- Adjust prompts in `src/lib/gameStages.ts` to match alternative missions or teaching approaches.
+- Tweak the OpenRouter request in `src/app/api/gemini/route.ts` to experiment with different DeepSeek models or sampling parameters.
 
-### ☁️ Deployment
-Deploy instantly on Vercel:
+### ☁️ Deploying on Vercel
+1. Push this repo to GitHub (or your favorite git host).
+2. In Vercel, **Import Project** → select the repo.
+3. During setup, add the environment variables listed above (`OPENROUTER_API_KEY`, optional overrides) to the Production, Preview, and Development environments.
+4. Click **Deploy**. Vercel will build the Next.js app and expose the site on your chosen domain.
+
+Need CLI?
 ```bash
 vercel --prod
 ```
-Make sure the `GEMINI_API_KEY` environment variable is configured in the Vercel dashboard before promoting to production.
+Make sure the environment variables are configured in Vercel or they will not be available at build/runtime.
 
-### 📣 Social Launch Tips
-- Post quick stage clips or screenshots and highlight what the Agentic loop taught you.
-- Link to the repo or Vercel deployment and invite peers to remix the missions with their own data.
-- Pair with a short explanation thread on X that breaks down each stage in beginner-friendly language.
+### � Sharing & Teaching Tips
+- Record short clips of each stage run, highlighting the “What you are practicing” callouts.
+- Pair your deployment link with a thread or blog post explaining how retrieval, reasoning, and reflection play together.
+- Encourage classmates to fork the project and author new missions tailored to their campus or industry.
